@@ -6,11 +6,14 @@ PKG_VERSION:=1.4.0
 PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/OpenMANET/openmanetd
-PKG_SOURCE_VERSION:=main
-PKG_HASH:=skip
+# OpenMANET Universal: build the local fork at a pinned commit instead of the
+# floating upstream "main" branch (reproducible; upstream finding S8 in docs/reports/SECURITY_REVIEW.md).
+# /work is the workspace mount inside the build container.
+PKG_SOURCE_URL:=file:///work/fork/openmanetd
+PKG_SOURCE_VERSION:=bccca3b9923f2a02f5efc014b8b474e83b605b90
+PKG_MIRROR_HASH:=skip
 
-PKG_LICENSE:=MIT
+PKG_LICENSE:=GPL-3.0-only
 PKG_MAINTAINER:=Corey Wagehoft
 
 PKG_BUILD_DEPENDS:=golang/host

@@ -11,7 +11,10 @@ PKG_SOURCE_PROTO:=git
 # /work is the workspace mount inside the build container.
 PKG_SOURCE_URL:=file:///work/fork/openmanetd
 PKG_SOURCE_VERSION:=bccca3b9923f2a02f5efc014b8b474e83b605b90
-PKG_MIRROR_HASH:=skip
+# The commit is part of the tarball name so a changed pin can never reuse a
+# stale cached download, and the tarball is verified by its hash.
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-$(PKG_SOURCE_VERSION).tar.zst
+PKG_MIRROR_HASH:=986c25ea780d6cbca9b51131c67a15c03e56d7dd536cea607436fb2a801d6b5a
 
 PKG_LICENSE:=GPL-3.0-only
 PKG_MAINTAINER:=Corey Wagehoft

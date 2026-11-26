@@ -7,7 +7,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mm8108-firmware
-PKG_RELEASE=1
+PKG_RELEASE=2
 
 PKG_VERSION:=2.0.0
 
@@ -40,6 +40,11 @@ define Package/mm8108-firmware/install
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/firmware/mm8108b2-rl.bin $(1)/lib/firmware/morse
 	$(INSTALL_DATA) ./files/bcf_mm8108_m20_us.bin $(1)/lib/firmware/morse
 	ln -s bcf_mm8108_m20_us.bin $(1)/lib/firmware/morse/bcf_boardtype_0808.bin
+	# The Morse Micro Binary Distribution License Agreement requires a copy
+	# of the agreement to accompany redistributed firmware.
+	$(INSTALL_DIR) $(1)/usr/share/licenses/mm8108-firmware
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/firmware/LICENSE $(1)/usr/share/licenses/mm8108-firmware/LICENSE
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/WHENCE.md $(1)/usr/share/licenses/mm8108-firmware/WHENCE.md
 	# The generic BCF set (bcf/morsemicro/*) is intentionally NOT copied
 	# here: morse-board-config owns /lib/firmware/morse/bcf_* and installs
 	# the full set from the same morse-firmware.git tag (mm8108-2.0.0),

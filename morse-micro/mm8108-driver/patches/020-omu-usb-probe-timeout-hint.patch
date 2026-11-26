@@ -1,0 +1,19 @@
+From: OpenMANET Universal (local)
+Subject: [PATCH] usb: explain -ETIMEDOUT probe failures
+
+The USB probe (unlike SDIO/SPI) never resets the chip before firmware
+download, so a chip left running firmware by another driver times out.
+Log an actionable hint. Diagnostic only; no behaviour change.
+---
+--- a/usb.c	2026-11-26 08:57:27.341335666 -0500
++++ b/usb.c	2026-11-26 08:57:27.350877510 -0500
+@@ -1026,6 +1026,9 @@
+ 	}
+ 
+ 	pr_err("%s: probe failed (ret:%d)\n", __func__, ret);
++	if (ret == -ETIMEDOUT)
++		dev_err(&interface->dev,
++			"OMU: chip did not answer USB commands (-ETIMEDOUT). The USB probe does not reset the chip, so it must start from power-on: if another driver or OS already loaded firmware into it, power-cycle the radio (unplug it or power the computer off at the wall). Also check its power supply. Run omu-halow-diag for details.\n");
+ 	return ret;
+ }
+ 

@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Give generic PCs a stable board ID in /etc/board.json (model.id) so that
+# openmanetd enables its features (internal/util/board). The DMI-derived
+# board_name in /tmp/sysinfo is left untouched, so sysupgrade and the stock
+# OpenWrt board.d scripts behave exactly as upstream.
+
+. /lib/functions/uci-defaults.sh
+
+board_config_update
+
+case "$(uname -m)" in
+x86_64)  ucidef_set_board_id "omu,generic-x86-64" ;;
+aarch64) ucidef_set_board_id "omu,generic-armv8" ;;
+esac
+
+board_config_flush
+
+exit 0

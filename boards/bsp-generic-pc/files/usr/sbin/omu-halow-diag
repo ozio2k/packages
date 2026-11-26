@@ -1,0 +1,54 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# omu-halow-diag: read-only diagnostics for a USB Morse Micro HaLow radio on a
+# generic PC. Writes a report to /tmp (RAM) only; changes nothing.
+OUT=/tmp/omu-halow-diag-$(date +%Y%m%d-%H%M%S).txt
+sec() { echo; echo "===== $*"; }
+devbus() { # sysfs device path -> "PCI-controller usbN"
+	p=$(readlink -f "$1"); usb=$(echo "$p" | grep -o '/usb[0-9]*/' | head -1 | tr -d /)
+	pci=$(echo "$p" | sed -n 's#.*/\([0-9a-f]\{4\}:[0-9a-f]\{2\}:[0-9a-f]\{2\}\.[0-9]\)/usb[0-9]*/.*#\1#p')
+	echo "${pci:-unknown-controller} ${usb:-not-usb}"
+}
+{
+echo "omu-halow-diag $(date)"; uname -r; grep DISTRIB_DESCRIPTION /etc/openwrt_release
+jsonfilter -i /etc/board.json -e @.model.id 2>/dev/null
+cut -d' ' -f1 /proc/uptime | sed 's/^/uptime_s=/'
+
+sec "HaLow radio (USB 325b:*)"
+RADIO=""
+for d in /sys/bus/usb/devices/*; do
+	[ -f "$d/idVendor" ] && [ "$(cat $d/idVendor)" = 325b ] || continue
+	RADIO=$d
+	echo "sysfs=$d id=325b:$(cat $d/idProduct) speed=$(cat $d/speed)Mbps bMaxPower=$(cat $d/bMaxPower 2>/dev/null) authorized=$(cat $d/authorized)"
+	for i in $d/*:1.*; do [ -e "$i/driver" ] && echo "interface $(basename $i) driver=$(basename $(readlink $i/driver))" || echo "interface $(basename $i) driver=NONE (unbound)"; done
+	echo "controller: $(devbus $d)"
+done
+[ -n "$RADIO" ] || echo "NOT FOUND on USB"
+
+sec "Root filesystem media"
+ROMDEV=$(awk '$2=="/rom"{print $1}' /proc/mounts); echo "/rom (squashfs) on ${ROMDEV:-?}"
+# /dev/root is an alias: resolve the partition via major:minor from mountinfo.
+MM=$(awk '$5=="/rom"{print $3}' /proc/self/mountinfo | head -1)
+PART=$(readlink -f /sys/dev/block/$MM 2>/dev/null)
+[ -e "$PART/partition" ] && PART=$(dirname "$PART")
+BLK=$(basename "${PART:-none}"); echo "root partition $MM -> disk $BLK"
+if [ -e /sys/block/$BLK ]; then
+	ROOTBUS=$(devbus /sys/block/$BLK/device); echo "root disk $BLK controller: $ROOTBUS"
+	if [ -n "$RADIO" ] && [ "${ROOTBUS#* }" != not-usb ] && [ "$(devbus $RADIO | cut -d' ' -f1)" = "${ROOTBUS%% *}" ]; then
+		echo "WARNING: radio and boot disk share USB controller ${ROOTBUS%% *}."
+		echo "         A radio power fault or USB reset there also cuts off the root filesystem (SquashFS errors)."
+	fi
+fi
+
+sec "USB tree"; lsusb -t 2>&1
+sec "Morse driver and module parameters"
+lsmod | grep -E '^(morse|dot11ah|mac80211|cfg80211) '
+for p in /sys/module/morse/parameters/country /sys/module/morse/parameters/bcf; do [ -r $p ] && echo "$(basename $p)=$(cat $p)"; done
+cat /etc/modules.d/*morse* /etc/modules.d/*mm81* 2>/dev/null
+ls /lib/firmware/morse/ | grep -E 'mm8108|0808|m20'
+sec "Wireless interfaces"; iw dev 2>&1
+sec "Kernel log: morse / usb / xhci / power / storage"
+dmesg | grep -i -E 'morse|325b|xhci|usb [0-9]|over-?current|hub [0-9-]+.*(port|power)|squashfs|I/O error|blk_update|reset (high|full|super)-speed|cannot enable|device not accepting|disabled by hub' | tail -120
+} > "$OUT" 2>&1
+echo "Report written to $OUT (RAM only; copy it off before rebooting)."
+grep -E '^WARNING|NOT FOUND|NONE \(unbound\)|ETIMEDOUT|over-?current|SQUASHFS error' "$OUT" | sort -u | head -20

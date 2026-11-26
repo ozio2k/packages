@@ -1,0 +1,23 @@
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: GPL-2.0-only
+# Neuter morse-bundle's morsechipreset (START=09) on generic PCs.
+#
+# Same problem as Venice (see bsp-venice venice-morse-fix.init): the stock
+# chipreset.sh unbinds the first mmc_host it finds to reset an SDIO radio.
+# On a PC the radio is USB-attached and the first mmc_host is the SD card
+# reader, which may hold the root filesystem.
+
+START=08
+
+boot() {
+	if [ -f /morse/scripts/chipreset.sh ] && ! grep -q OMU_GENERIC /morse/scripts/chipreset.sh; then
+		cat <<'EOS' > /morse/scripts/chipreset.sh
+#!/bin/sh
+# OMU_GENERIC: disabled by bsp-generic-pc omu-morse-fix. The MM8108 is
+# USB-attached; mmc hosts on this computer are storage controllers.
+exit 0
+EOS
+		chmod 755 /morse/scripts/chipreset.sh
+	fi
+	rm -f /etc/rc.d/S??morsechipreset
+}

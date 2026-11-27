@@ -46,6 +46,8 @@ lsmod | grep -E '^(morse|dot11ah|mac80211|cfg80211) '
 for p in /sys/module/morse/parameters/country /sys/module/morse/parameters/bcf; do [ -r $p ] && echo "$(basename $p)=$(cat $p)"; done
 cat /etc/modules.d/*morse* /etc/modules.d/*mm81* 2>/dev/null
 ls /lib/firmware/morse/ | grep -E 'mm8108|0808|m20'
+sec "GW16170 board file (installed by the user: omu-bcf)"
+if command -v omu-bcf >/dev/null 2>&1; then omu-bcf status 2>&1; else echo "omu-bcf not installed"; fi
 sec "Wireless interfaces"; iw dev 2>&1
 sec "Kernel log: morse / usb / xhci / power / storage"
 dmesg | grep -i -E 'morse|325b|xhci|usb [0-9]|over-?current|hub [0-9-]+.*(port|power)|squashfs|I/O error|blk_update|reset (high|full|super)-speed|cannot enable|device not accepting|disabled by hub' | tail -120

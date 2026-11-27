@@ -1,0 +1,88 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# omu-bcf: install the Gateworks GW16170 board configuration file (BCF).
+#
+# OpenMANET Universal images do not include bcf_mm8108_m20_us.bin, because
+# Gateworks publishes it without stated redistribution terms. The radio needs
+# it (board type 0808). This tool fetches it from Gateworks' own repository,
+# or takes a copy you provide, checks its SHA-256 and installs it.
+#
+# Usage:
+#   omu-bcf status
+#   omu-bcf install --download    fetch from Gateworks (needs internet access)
+#   omu-bcf install <file>        install a copy you already have
+#
+# Afterwards, power-cycle the radio (unplug it, or switch the computer off at
+# the wall) so it starts from its boot ROM and loads the board file.
+
+NAME=bcf_mm8108_m20_us.bin
+DIR=/lib/firmware/morse
+DEST="$DIR/$NAME"
+SHA256=7fdc1f9ed7ecb1cae20369383eb9d24878230226a4ac09c16a7680acd4a5e1e2
+# Gateworks' OpenWrt feed, at the commit OpenMANET Universal is built against.
+URL="https://raw.githubusercontent.com/Gateworks/gw-openwrt-packages/d1d23cd0059fbee84e8d5087b47d93213d8be587/gateworks/morse-micro/mm8108-firmware/files/$NAME"
+
+usage() {
+	sed -n 's/^# \{0,1\}//; /^Usage:/,/^$/p' "$0"
+	exit 2
+}
+
+hash_of() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+
+status() {
+	if [ -f "$DEST" ] && [ "$(hash_of "$DEST")" = "$SHA256" ]; then
+		echo "installed: $DEST (SHA-256 verified)"
+		return 0
+	fi
+	if [ -f "$DEST" ]; then
+		echo "WRONG FILE: $DEST does not have the expected SHA-256"
+		return 1
+	fi
+	echo "missing: $DEST"
+	echo "The GW16170 HaLow radio needs it. Install it with:"
+	echo "  omu-bcf install --download     (fetches it from Gateworks)"
+	echo "  omu-bcf install <file>         (a copy you already have)"
+	return 1
+}
+
+install_file() { # <verified temp file>
+	mkdir -p "$DIR" || return 1
+	cp "$1" "$DEST.new" && mv "$DEST.new" "$DEST" || { rm -f "$DEST.new"; return 1; }
+	chmod 644 "$DEST"
+	echo "Installed $DEST (SHA-256 verified)."
+	echo "Now power-cycle the radio: unplug it, or switch the computer off at the wall, then start it again."
+}
+
+install() {
+	tmp=$(mktemp /tmp/omu-bcf.XXXXXX) || exit 1
+	trap 'rm -f "$tmp"' EXIT
+	case "$1" in
+		--download)
+			echo "Fetching $NAME from Gateworks (github.com/Gateworks/gw-openwrt-packages)..."
+			if ! uclient-fetch -q -O "$tmp" "$URL"; then
+				echo "Download failed. Check this node's internet access and DNS, or copy the file over and run: omu-bcf install <file>" >&2
+				exit 1
+			fi
+			;;
+		'')
+			usage
+			;;
+		*)
+			[ -f "$1" ] || { echo "No such file: $1" >&2; exit 1; }
+			cp "$1" "$tmp" || exit 1
+			;;
+	esac
+	got=$(hash_of "$tmp")
+	if [ "$got" != "$SHA256" ]; then
+		echo "Refusing: SHA-256 is $got, expected $SHA256." >&2
+		echo "This is not the GW16170 board file this release was tested with." >&2
+		exit 1
+	fi
+	install_file "$tmp" || { echo "Could not write $DEST" >&2; exit 1; }
+}
+
+case "$1" in
+	status) status ;;
+	install) install "$2" ;;
+	*) usage ;;
+esac

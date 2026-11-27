@@ -7,7 +7,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mm8108-firmware
-PKG_RELEASE=2
+PKG_RELEASE=3
+PKG_CONFIG_DEPENDS:=CONFIG_MM8108_FIRMWARE_GW_BCF
 
 PKG_VERSION:=2.0.0
 
@@ -32,13 +33,29 @@ define Package/mm8108-firmware
   TITLE:=Morse Micro mm8108 WIFI HaLow firmware
 endef
 
+define Package/mm8108-firmware/config
+config MM8108_FIRMWARE_GW_BCF
+	bool "Include the Gateworks GW16170 board file (bcf_mm8108_m20_us.bin)"
+	depends on PACKAGE_mm8108-firmware
+	default y
+	help
+	  Board configuration file for the Gateworks GW16170 (board type 0808).
+	  Gateworks publishes it without stated redistribution terms. Say N for
+	  images that will be distributed; the user then installs the file
+	  from Gateworks on the device.
+endef
+
 define Build/Compile
 endef
 
 define Package/mm8108-firmware/install
 	$(INSTALL_DIR) $(1)/lib/firmware/morse
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/firmware/mm8108b2-rl.bin $(1)/lib/firmware/morse
-	$(INSTALL_DATA) ./files/bcf_mm8108_m20_us.bin $(1)/lib/firmware/morse
+	# Gateworks GW16170 board file. Its redistribution terms are not stated by
+	# Gateworks, so builds meant for distribution can leave it out
+	# (CONFIG_MM8108_FIRMWARE_GW_BCF=n); the link below then waits for the user
+	# to fetch the file from Gateworks (omu-bcf on generic boards).
+	$(if $(CONFIG_MM8108_FIRMWARE_GW_BCF),$(INSTALL_DATA) ./files/bcf_mm8108_m20_us.bin $(1)/lib/firmware/morse)
 	ln -s bcf_mm8108_m20_us.bin $(1)/lib/firmware/morse/bcf_boardtype_0808.bin
 	# The Morse Micro Binary Distribution License Agreement requires a copy
 	# of the agreement to accompany redistributed firmware.

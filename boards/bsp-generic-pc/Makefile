@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=bsp-generic-pc
-PKG_RELEASE=3
+PKG_RELEASE=4
 PKG_VERSION:=1.0
 
 PKG_LICENSE:=GPL-2.0-only
@@ -26,6 +26,8 @@ Board support for running OpenMANET on generic x86-64 and ARMv8 (armsr)
 computers with a USB-attached Morse Micro MM8108 HaLow radio.
 Sets a stable board ID for openmanetd and disables the Morse SDIO chip-reset
 service, which would otherwise unbind the computer's SD card reader.
+Points gpsd at a USB GNSS receiver (/dev/ttyACM0) instead of the Raspberry Pi
+HAT UART, which on ARMv8 machines is usually the serial console.
 endef
 
 define Build/Compile
@@ -38,6 +40,8 @@ define Package/bsp-generic-pc/install
 	$(INSTALL_BIN) ./files/etc/init.d/* $(1)/etc/init.d/
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/usr/sbin/omu-halow-diag $(1)/usr/sbin/
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/uci-defaults/90-omu-gpsd $(1)/etc/uci-defaults/
 endef
 
 $(eval $(call BuildPackage,bsp-generic-pc))

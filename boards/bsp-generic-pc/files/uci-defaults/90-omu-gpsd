@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# OpenMANET Universal: point gpsd at a USB GNSS receiver on generic computers.
+#
+# OpenMANET's gpsd default is /dev/ttyAMA0, the Raspberry Pi HAT UART. On
+# generic x86-64 PCs that device does not exist, and on ARMv8 (armsr) machines
+# it is usually the serial console, where gpsd's receiver probing writes
+# garbage. USB GNSS receivers (u-blox and most others) appear as /dev/ttyACM0.
+# Only the upstream default is changed; a device the user chose is kept.
+dev=$(uci -q get gpsd.core.device)
+case "$dev" in
+	''|/dev/ttyAMA0|/dev/serial0)
+		uci -q set gpsd.core.device='/dev/ttyACM0'
+		uci -q commit gpsd
+		;;
+esac
+exit 0

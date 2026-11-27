@@ -59,9 +59,8 @@ Includes:
 endef
 
 define Build/Configure
-	# Compile Alfred Bindings
-	$(MAKE) -C $(PKG_BUILD_DIR)/internal/alfred/alfred
-
+	# openmanetd talks to the alfred daemon (dependency +alfred) over its socket
+	# with its own pure-Go client; there are no alfred C bindings to compile.
 	$(call GoPackage/Build/Configure,$(1))
 	$(call Build/Configure/Default,$(1))
 endef

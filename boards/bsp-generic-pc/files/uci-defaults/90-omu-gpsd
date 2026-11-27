@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# OpenMANET Universal: point gpsd at a USB GNSS receiver on generic computers.
+# OpenMANET x86-ARM: point gpsd at a USB GNSS receiver on generic computers.
 #
 # OpenMANET's gpsd default is /dev/ttyAMA0, the Raspberry Pi HAT UART. On
 # generic x86-64 PCs that device does not exist, and on ARMv8 (armsr) machines

@@ -6,15 +6,15 @@ PKG_VERSION:=1.4.0
 PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
-# OpenMANET Universal: build the local fork at a pinned commit instead of the
+# OpenMANET x86-ARM: build the local fork at a pinned commit instead of the
 # floating upstream "main" branch (reproducible; upstream finding S8 in docs/reports/SECURITY_REVIEW.md).
 # /work is the workspace mount inside the build container.
 PKG_SOURCE_URL:=file:///work/fork/openmanetd
-PKG_SOURCE_VERSION:=ac5463dab9a3ba894f3dd351151801a5452b7a57
+PKG_SOURCE_VERSION:=9be265874c5c32989ad953b214b775de06c1c58e
 # The commit is part of the tarball name so a changed pin can never reuse a
 # stale cached download, and the tarball is verified by its hash.
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-$(PKG_SOURCE_VERSION).tar.zst
-PKG_MIRROR_HASH:=2c412f1e4612cda547987636fb638a84407e1746ed98009f540ec880e942f34e
+PKG_MIRROR_HASH:=68db2b2a2fef5bca1239a3e8b45d7f6154f675e762d008cd9ff65c0ff7fd8fc4
 
 PKG_LICENSE:=GPL-3.0-only
 PKG_MAINTAINER:=Corey Wagehoft

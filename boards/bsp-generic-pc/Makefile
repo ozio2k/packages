@@ -1,5 +1,5 @@
 #
-# OpenMANET Universal: board support for generic x86-64 and ARMv8 computers.
+# OpenMANET x86-ARM: board support for generic x86-64 and ARMv8 computers.
 # SPDX-License-Identifier: GPL-2.0-only
 #
 include $(TOPDIR)/rules.mk
@@ -9,7 +9,7 @@ PKG_RELEASE=5
 PKG_VERSION:=1.0
 
 PKG_LICENSE:=GPL-2.0-only
-PKG_MAINTAINER:=OpenMANET Universal
+PKG_MAINTAINER:=OpenMANET x86-ARM
 
 include $(INCLUDE_DIR)/package.mk
 

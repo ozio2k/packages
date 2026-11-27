@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # omu-bcf: install the Gateworks GW16170 board configuration file (BCF).
 #
-# OpenMANET Universal images do not include bcf_mm8108_m20_us.bin, because
+# OpenMANET x86-ARM images do not include bcf_mm8108_m20_us.bin, because
 # Gateworks publishes it without stated redistribution terms. The radio needs
 # it (board type 0808). This tool fetches it from Gateworks' own repository,
 # or takes a copy you provide, checks its SHA-256 and installs it.
@@ -19,7 +19,7 @@ NAME=bcf_mm8108_m20_us.bin
 DIR=/lib/firmware/morse
 DEST="$DIR/$NAME"
 SHA256=7fdc1f9ed7ecb1cae20369383eb9d24878230226a4ac09c16a7680acd4a5e1e2
-# Gateworks' OpenWrt feed, at the commit OpenMANET Universal is built against.
+# Gateworks' OpenWrt feed, at the commit OpenMANET x86-ARM is built against.
 URL="https://raw.githubusercontent.com/Gateworks/gw-openwrt-packages/d1d23cd0059fbee84e8d5087b47d93213d8be587/gateworks/morse-micro/mm8108-firmware/files/$NAME"
 
 usage() {

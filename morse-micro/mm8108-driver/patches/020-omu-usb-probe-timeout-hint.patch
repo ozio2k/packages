@@ -1,4 +1,4 @@
-From: OpenMANET Universal (local)
+From: OpenMANET x86-ARM (local)
 Subject: [PATCH] usb: explain -ETIMEDOUT probe failures
 
 The USB probe (unlike SDIO/SPI) never resets the chip before firmware
